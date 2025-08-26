@@ -1,0 +1,241 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start:
+      type: "start"
+      transitions:
+        unconditional:
+        - "Create Table"
+      parameters:
+        componentName: "Start"
+    Create Table:
+      type: "create-table-v2"
+      transitions:
+        success:
+        - "S3 Load"
+      parameters:
+        componentName: "Create Table"
+        createMethod: "Replace"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        table: "Customer_Details"
+        snowflakeTableType: "Permanent"
+        columns:
+        - - "CustomerID"
+          - "NUMBER"
+          - "38"
+          - ""
+          - ""
+          - "Yes"
+          - "Yes"
+          - ""
+          - ""
+        - - "FirstName"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "LastName"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "FullName"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "EmailAddress"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "PhoneNumber"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "AddressLine1"
+          - "VARCHAR"
+          - "200"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "AddressLine2"
+          - "VARCHAR"
+          - "200"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "City"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "State"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "Country"
+          - "VARCHAR"
+          - "100"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "PostalCode"
+          - "VARCHAR"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - " DateOfBirth"
+          - "DATE"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "CreatedAt"
+          - "TIMESTAMP"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        - - "UpdatedAt"
+          - "TIMESTAMP"
+          - "38"
+          - ""
+          - ""
+          - "No"
+          - "No"
+          - ""
+          - ""
+        defaultDdlCollation:
+        primaryKeys:
+        - "CustomerID"
+        clusteringKeys:
+        dataRetentionTimeInDays:
+        comment:
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+    S3 Load:
+      type: "s3-load"
+      parameters:
+        componentName: "S3 Load"
+        stage: "[Custom]"
+        authentication: "Credentials"
+        s3ObjectPrefix: "s3://khalidbucketawa/customerdata/customer_profile_800_fixed.csv"
+        pattern: ".*"
+        encryption: "S3 Encryption"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "Customer_Details"
+        loadColumns:
+        - "CustomerID"
+        - "FirstName"
+        - "LastName"
+        - "FullName"
+        - "EmailAddress"
+        - "PhoneNumber"
+        - "AddressLine1"
+        - "AddressLine2"
+        - "City"
+        - "State"
+        - "Country"
+        - "PostalCode"
+        - " DateOfBirth"
+        - "CreatedAt"
+        - "UpdatedAt"
+        format: "[Custom]"
+        fileType: "CSV"
+        compression: "AUTO"
+        recordDelimiter:
+        fieldDelimiter: ","
+        skipHeader: "1"
+        skipBlankLines: "True"
+        dateFormat:
+        timeFormat:
+        timestampFormat:
+        escape:
+        escapeUnenclosedField:
+        trimSpace: "False"
+        fieldOptionallyEnclosed:
+        nullIf:
+        errorOnColumnCountMismatch: "True"
+        emptyFieldAsNull: "True"
+        replaceInvalidCharacters: "False"
+        encodingType:
+        onError: "Abort Statement"
+        sizeLimitB:
+        purgeFiles: "False"
+        truncateColumns: "False"
+        forceLoad: "False"
+      postProcessing:
+        updateOutputMessage:
+        updateScalarVariables:
+design:
+  components:
+    Start:
+      position:
+        x: -640
+        "y": -150
+      tempMetlId: 1
+    Create Table:
+      position:
+        x: -480
+        "y": -150
+      tempMetlId: 2
+    S3 Load:
+      position:
+        x: -320
+        "y": -150
+      tempMetlId: 3
